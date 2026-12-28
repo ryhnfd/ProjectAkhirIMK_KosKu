@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KosKu — Prototipe High-Fidelity | Rayhan Faza Darmawan (L200230032)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #e0e7ff, #f8fafc 45%, #ecfdf5 100%);
+        }
+        /* Custom scrollbar for phone viewport */
+        .phone-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .phone-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .phone-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        /* Virtual tour subtle pan animation */
+        @keyframes pan360 {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .tour-active {
+            background-size: 200% 100%;
+            animation: pan360 12s ease-in-out infinite;
+        }
+        /* Fade transition between screens */
+        .screen-enter {
+            animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Desktop Presentation Top Bar -->
+    <header class="w-full bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#1E3A8A] text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    K
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">KosKu — High-Fidelity Prototype</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-700 rounded-full">IMK Tugas Akhir</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Rayhan Faza Darmawan &nbsp;|&nbsp; NIM L200230032 &nbsp;|&nbsp; Kelas A &nbsp;|&nbsp; UMS</p>
+                </div>
+            </div>
+
+            <!-- Quick Screen Switcher Pills for Evaluation -->
+            <nav class="flex flex-wrap items-center gap-1.5" aria-label="Navigasi Evaluasi">
+                <button onclick="navigateTo(1)" data-nav="1" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">1. Login</button>
+                <button onclick="navigateTo(2)" data-nav="2" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">2. Beranda</button>
+                <button onclick="navigateTo(3)" data-nav="3" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">3. Detail & 360°</button>
+                <button onclick="navigateTo(4)" data-nav="4" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">4. Chat</button>
+                <button onclick="navigateTo(5)" data-nav="5" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">5. Sewa & QRIS</button>
+                <button onclick="navigateTo(6)" data-nav="6" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">6. Dashboard</button>
+                <button onclick="navigateTo(7)" data-nav="7" class="eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">7. Lapor</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Presentation Canvas -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
+        <!-- Smartphone Frame -->
+        <div class="relative w-full max-w-[390px] h-[800px] bg-slate-900 rounded-[48px] p-3 shadow-2xl ring-1 ring-slate-900/10 flex flex-col">
+            <!-- Top Speaker Notch -->
+            <div class="absolute top-3 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-900 rounded-b-2xl z-30 flex items-center justify-center">
+                <div class="w-12 h-1.5 bg-slate-700 rounded-full"></div>
+                <div class="w-2.5 h-2.5 bg-slate-800 rounded-full ml-2 ring-1 ring-slate-700"></div>
+            </div>
+
+            <!-- Inner Screen Viewport -->
+            <div class="relative flex-1 bg-[#F8FAFC] rounded-[36px] overflow-hidden flex flex-col">
+
+                <!-- Simulated Mobile Status Bar -->
+                <div class="h-9 px-6 pt-2 flex items-center justify-between text-[11px] font-semibold shrink-0 z-20 transition-colors" id="statusBar">
+                    <span>09:41</span>
+                    <div class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+                        <div class="w-5 h-2.5 border border-current rounded-sm p-0.5 flex items-center">
+                            <div class="w-full h-full bg-current rounded-[1px]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Toast Notification -->
+                <div id="toast" class="hidden absolute top-12 left-4 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+                    <span id="toastIcon">✅</span>
+                    <span id="toastMsg">Berhasil!</span>
+                </div>
+
+                <!-- ==================== SCREEN 1: SPLASH & LOGIN ==================== -->
+                <section id="screen-1" class="screen flex-1 flex flex-col bg-gradient-to-b from-[#1E3A8A] via-[#1e40af] to-[#0f172a] text-white px-6 pb-8 pt-6 overflow-y-auto phone-scroll">
+                    <div class="flex-1 flex flex-col items-center justify-center text-center mt-4 mb-6">
+                        <div class="w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl mb-4">
+                            <svg class="w-11 h-11 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-extrabold tracking-tight">Kos<span class="text-emerald-400">Ku</span></h2>
+                        <p class="text-sm text-blue-100 mt-1.5 max-w-[240px] leading-relaxed">
+                            Cari &amp; Kelola Kos Dekat Kampus Jadi Praktis
+                        </p>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)" class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl space-y-3.5">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Masuk ke Akun</h3>
+                            <p class="text-xs text-slate-500">Gunakan email kampus atau nomor HP aktif</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Email / Nomor HP</label>
+                            <input type="text" value="raka.pratama@student.ums.ac.id" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi</label>
+                            <input type="password" value="••••••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]" required>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white font-semibold text-sm shadow-md transition active:scale-[0.98]">
+                            Masuk
+                        </button>
+                        <div class="relative flex py-1 items-center">
+                            <div class="flex-grow border-t border-slate-200"></div>
+                            <span class="shrink mx-3 text-[11px] text-slate-400">atau</span>
+                            <div class="flex-grow border-t border-slate-200"></div>
+                        </div>
+                        <button type="button" onclick="showToast('Login Google berhasil sebagai Raka Pratama'); setTimeout(()=>navigateTo(2), 600);" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                            <span class="w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">G</span>
+                            Masuk dengan Google
+                        </button>
+                        <p class="text-center text-xs text-slate-500 pt-1">
+                            Belum punya akun? <button type="button" onclick="showToast('Form pendaftaran mahasiswa siap digunakan!')" class="font-semibold text-[#1E3A8A] hover:underline">Daftar Akun</button>
+                        </p>
+                    </form>
+                </section>
+
+                <!-- ==================== SCREEN 2: BERANDA ==================== -->
+                <section id="screen-2" class="screen hidden flex-1 flex flex-col overflow-hidden">
+                    <div class="flex-1 overflow-y-auto phone-scroll px-5 pt-2 pb-24">
+                        <!-- Greeting Header -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <p class="text-xs text-slate-500">Selamat datang kembali,</p>
+                                <h2 class="text-lg font-bold text-slate-900">Raka Pratama 👋</h2>
+                            </div>
+                            <button onclick="openHelpDrawer()" class="w-9 h-9 rounded-full bg-[#1E3A8A] text-white text-xs font-bold flex items-center justify-center shadow-sm" title="Bantuan & Profil">
+                                RP
+                            </button>
+                        </div>
+
+                        <!-- Search Bar -->
+                        <div class="relative mb-3.5">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                            <input id="searchInput" oninput="renderKosList()" type="text" placeholder="Cari kos dekat UMS..." class="w-full pl-10 pr-4 py-2.5 bg-white rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] shadow-sm">
+                        </div>
+
+                        <!-- Interactive Filter Chips -->
+                        <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar" id="filterChips">
+                            <button onclick="toggleFilter('all')" data-filter="all" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1E3A8A] text-white transition">Semua</button>
+                            <button onclick="toggleFilter('near')" data-filter="near" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">&lt; 1 km</button>
+                            <button onclick="toggleFilter('wifi')" data-filter="wifi" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">Wi-Fi</button>
+                            <button onclick="toggleFilter('kmdalam')" data-filter="kmdalam" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">KM Dalam</button>
+                            <button onclick="toggleFilter('budget')" data-filter="budget" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">&lt; Rp800rb</button>
+                        </div>
+
+                        <!-- Banner Promo / Info -->
+                        <div class="bg-gradient-to-r from-[#1E3A8A] to-blue-700 text-white rounded-2xl p-4 mb-4 flex items-center justify-between shadow-sm">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">Terverifikasi UMS</span>
+                                <h3 class="font-bold text-sm mt-1">Survei via Virtual Tour 360°</h3>
+                                <p class="text-[11px] text-blue-100">Hemat waktu tanpa keliling gang!</p>
+                            </div>
+                            <span class="text-3xl">🏠</span>
+                        </div>
+
+                        <!-- Kos List -->
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="font-bold text-slate-900 text-sm">Rekomendasi Kos Pilihan</h3>
+                            <span id="kosCount" class="text-[11px] text-slate-500 font-medium">3 kos ditemukan</span>
+                        </div>
+                        <div id="kosListContainer" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== SCREEN 3: DETAIL KOS & VIRTUAL TOUR ==================== -->
+                <section id="screen-3" class="screen hidden flex-1 flex flex-col overflow-hidden bg-white">
+                    <div class="flex-1 overflow-y-auto phone-scroll pb-24">
+                        <!-- Virtual Tour Banner -->
+                        <div id="tourBanner" class="relative h-56 bg-gradient-to-br from-slate-700 via-blue-900 to-emerald-800 flex flex-col items-center justify-center text-white p-4 transition-all">
+                            <button onclick="navigateTo(2)" class="absolute top-3 left-4 w-8 h-8 rounded-full bg-black/40 backdrop-blur text-white flex items-center justify-center">
+                                ←
+                            </button>
+                            <span class="absolute top-3 right-4 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur text-[10px] font-semibold flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Virtual Tour 360°
+                            </span>
+                            <div class="text-center">
+                                <p id="tourStatusText" class="text-xs font-medium text-blue-100 mb-2">Klik tombol untuk memutar pratinjau kamar</p>
+                                <button onclick="toggleTour()" id="tourBtn" class="px-4 py-2 rounded-full bg-white text-[#1E3A8A] text-xs font-bold shadow-lg flex items-center gap-1.5 mx-auto hover:bg-blue-50 transition">
+                                    <span>▶</span> Putar 360°
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-4">
+                            <!-- Title & Price -->
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-md">✓ Terverifikasi</span>
+                                        <span class="text-[11px] font-semibold text-amber-500">★ <span id="detailRating">4.9</span></span>
+                                    </div>
+                                    <h2 id="detailName" class="text-xl font-extrabold text-slate-900 mt-1">Kos Melati</h2>
+                                    <p id="detailDistance" class="text-xs text-slate-500">📍 450 m dari Kampus UMS (6 menit jalan kaki)</p>
+                                </div>
+                                <div class="text-right">
+                                    <p id="detailPrice" class="text-base font-extrabold text-[#1E3A8A]">Rp750.000</p>
+                                    <p class="text-[10px] text-slate-400">/ bulan</p>
+                                </div>
+                            </div>
+
+                            <hr class="border-slate-100">
+
+                            <!-- Facilities -->
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm mb-2.5">Fasilitas Terverifikasi</h3>
+                                <div class="grid grid-cols-2 gap-2 text-xs text-slate-700">
+                                    <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">📶 Wi-Fi 100 Mbps</div>
+                                    <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">🚿 KM Dalam</div>
+                                    <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">🛏️ Kasur &amp; Meja</div>
+                                    <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">❄️ AC Dingin</div>
+                                    <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 col-span-2">🛵 Parkir Motor Luas &amp; CCTV 24 Jam</div>
+                                </div>
+                            </div>
+
+                            <!-- Reviews -->
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm mb-2">Ulasan Penghuni Asli</h3>
+                                <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-1">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-bold text-slate-800">Dimas Aryo (Teknik Mesin)</span>
+                                        <span class="text-amber-500 font-semibold">★★★★★</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">"Foto dan video 360° sama persis dengan kondisi asli. Wi-Fi kencang buat ngerjain tugas dan pemiliknya ramah banget."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sticky Bottom Action Bar -->
+                    <div class="p-4 bg-white border-t border-slate-200 flex items-center gap-3 shrink-0">
+                        <button onclick="navigateTo(4)" class="flex-1 py-3 rounded-xl border-2 border-[#1E3A8A] text-[#1E3A8A] font-bold text-xs hover:bg-blue-50 transition">
+                            💬 Chat Pemilik
+                        </button>
+                        <button onclick="navigateTo(5)" class="flex-1 py-3 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-xs shadow-md transition">
+                            Ajukan Sewa
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== SCREEN 4: CHAT PEMILIK KOS ==================== -->
+                <section id="screen-4" class="screen hidden flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
+                    <!-- Chat Header -->
+                    <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
+                        <button onclick="navigateTo(3)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700">←</button>
+                        <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">BS</div>
+                        <div class="flex-1 min-w-0">
+                            <h2 class="font-bold text-slate-900 text-sm truncate" id="chatOwnerName">Bu Sari - Kos Melati</h2>
+                            <p class="text-[11px] text-emerald-600 font-medium">● Online • Biasa membalas cepat</p>
+                        </div>
+                    </div>
+
+                    <!-- Message Bubbles -->
+                    <div id="chatMessages" class="flex-1 overflow-y-auto phone-scroll p-4 space-y-3">
+                        <div class="text-center text-[10px] text-slate-400 my-1">Hari ini</div>
+                        <div class="flex justify-end">
+                            <div class="max-w-[78%] bg-[#1E3A8A] text-white text-xs px-3.5 py-2.5 rounded-2xl rounded-tr-sm shadow-sm">
+                                Halo Bu Sari, apakah kamar A2 di Kos Melati masih kosong untuk bulan depan?
+                                <span class="block text-[9px] text-blue-200 mt-1 text-right">09:30</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-start">
+                            <div class="max-w-[78%] bg-white border border-slate-200 text-slate-800 text-xs px-3.5 py-2.5 rounded-2xl rounded-tl-sm shadow-sm">
+                                Halo Mas Raka! Masih kosong ya. Fasilitas sudah termasuk Wi-Fi 100Mbps dan kamar mandi dalam.
+                                <span class="block text-[9px] text-slate-400 mt-1">09:32</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Reply Chips -->
+                    <div class="px-4 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto">
+                        <button onclick="sendQuickReply('Apakah kamar masih tersedia?')" class="shrink-0 px-3 py-1 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-100 text-[11px] font-medium hover:bg-blue-100 transition">Apakah kamar masih tersedia?</button>
+                        <button onclick="sendQuickReply('Bisa survei hari ini?')" class="shrink-0 px-3 py-1 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-100 text-[11px] font-medium hover:bg-blue-100 transition">Bisa survei hari ini?</button>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+                        <input id="chatInput" type="text" placeholder="Tulis pesan ke pemilik..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold hover:bg-blue-900 transition">Kirim</button>
+                    </form>
+                </section>
+
+                <!-- ==================== SCREEN 5: PENGAJUAN SEWA & QRIS ==================== -->
+                <section id="screen-5" class="screen hidden flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
+                    <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
+                        <button onclick="navigateTo(3)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700">←</button>
+                        <h2 class="font-bold text-slate-900 text-sm">Pengajuan Sewa &amp; Pembayaran</h2>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto phone-scroll p-5 space-y-4">
+                        <!-- Summary Card -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Siap Huni</span>
+                                <h3 id="bookKosName" class="font-bold text-slate-900 text-sm mt-1">Kos Melati — Kamar A2</h3>
+                                <p class="text-xs text-slate-500">450m dari Kampus UMS</p>
+                            </div>
+                            <p id="bookMonthlyPrice" class="font-extrabold text-[#1E3A8A] text-sm">Rp750rb/bln</p>
+                        </div>
+
+                        <!-- Date & Duration -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai Masuk</label>
+                                <input type="date" id="checkInDate" value="2027-01-01" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Durasi Sewa</label>
+                                <div class="grid grid-cols-4 gap-2" id="durationButtons">
+                                    <button type="button" onclick="setDuration(1)" data-dur="1" class="dur-btn py-2 rounded-xl text-xs font-bold bg-[#1E3A8A] text-white">1 bln</button>
+                                    <button type="button" onclick="setDuration(3)" data-dur="3" class="dur-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">3 bln</button>
+                                    <button type="button" onclick="setDuration(6)" data-dur="6" class="dur-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">6 bln</button>
+                                    <button type="button" onclick="setDuration(12)" data-dur="12" class="dur-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">12 bln</button>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-xs text-slate-600 font-medium">Total Pembayaran</span>
+                                <span id="totalPriceDisplay" class="text-base font-extrabold text-[#1E3A8A]">Rp750.000</span>
+                            </div>
+                        </div>
+
+                        <!-- Mock QRIS Card -->
+                        <div class="bg-white rounded-2xl p-4 border-2 border-dashed border-slate-300 text-center space-y-2">
+                            <p class="text-[11px] font-bold tracking-wider uppercase text-slate-500">Pembayaran Instan via QRIS</p>
+                            <div class="w-36 h-36 mx-auto bg-slate-900 rounded-xl p-2 grid grid-cols-5 grid-rows-5 gap-1">
+                                <div class="bg-white col-span-2 row-span-2 rounded-sm"></div>
+                                <div class="bg-transparent"></div>
+                                <div class="bg-white col-span-2 row-span-2 rounded-sm"></div>
+                                <div class="bg-white"></div>
+                                <div class="bg-white"></div>
+                                <div class="bg-white col-span-2"></div>
+                                <div class="bg-white"></div>
+                                <div class="bg-white col-span-2 row-span-2 rounded-sm"></div>
+                                <div class="bg-white"></div>
+                                <div class="bg-white col-span-2"></div>
+                                <div class="bg-white"></div>
+                                <div class="bg-white"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">QRIS simulasi — bukan kode untuk transaksi nyata.</p>
+                        </div>
+
+                        <button onclick="confirmPayment()" class="w-full py-3.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-sm shadow-lg transition active:scale-[0.98]">
+                            Konfirmasi Pembayaran
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== SCREEN 6: DASHBOARD PENGHUNI ==================== -->
+                <section id="screen-6" class="screen hidden flex-1 flex flex-col overflow-hidden">
+                    <div class="flex-1 overflow-y-auto phone-scroll px-5 pt-2 pb-24 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-500">Dashboard Penghuni</p>
+                                <h2 class="text-lg font-bold text-slate-900">Hunian Aktif Saya</h2>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Aktif</span>
+                        </div>
+
+                        <!-- Active Tenancy Card -->
+                        <div class="bg-gradient-to-br from-[#1E3A8A] to-blue-900 text-white rounded-2xl p-4 shadow-md space-y-3">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-[11px] text-blue-200">Kamar Disewa</p>
+                                    <h3 id="activeLeaseName" class="text-base font-extrabold">Belum ada kos aktif</h3>
+                                </div>
+                                <span class="text-2xl">🔑</span>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center justify-between">
+                                <div>
+                                    <p class="text-[10px] text-blue-100">Jatuh Tempo Berikutnya</p>
+                                    <p id="nextDueDate" class="text-xs font-bold">Selesaikan pengajuan sewa untuk melihat tagihan.</p>
+                                </div>
+                                <button onclick="showToast('Membuka pembayaran tagihan Februari...')" class="px-3 py-1.5 rounded-lg bg-[#10B981] text-white text-[11px] font-bold shadow">
+                                    Bayar Tagihan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Prominent Damage Report Button -->
+                        <button onclick="navigateTo(7)" class="w-full p-4 rounded-2xl bg-amber-50 border border-amber-200 hover:bg-amber-100 flex items-center justify-between transition text-left">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg">🛠️</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm">Lapor Kerusakan Fasilitas</h4>
+                                    <p class="text-[11px] text-slate-600">Lampu mati, Wi-Fi gangguan, keran bocor?</p>
+                                </div>
+                            </div>
+                            <span class="text-amber-600 font-bold">→</span>
+                        </button>
+
+                        <!-- Billing History -->
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm mb-2.5">Riwayat Tagihan Bulanan</h3>
+                            <div id="billingHistory" class="space-y-2.5">
+                                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-xs">Sewa Januari 2027</p>
+                                        <p class="text-[11px] text-slate-500">QRIS • Rp750.000</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Lunas</span>
+                                </div>
+                                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-xs">Sewa Februari 2027</p>
+                                        <p class="text-[11px] text-slate-500">Tagihan Mendatang • Rp750.000</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">Menunggu</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== SCREEN 7: LAPOR KERUSAKAN ==================== -->
+                <section id="screen-7" class="screen hidden flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
+                    <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
+                        <button onclick="navigateTo(6)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700">←</button>
+                        <h2 class="font-bold text-slate-900 text-sm">Lapor Kerusakan Fasilitas</h2>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto phone-scroll p-5 space-y-4">
+                        <form onsubmit="submitReport(event)" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Kerusakan</label>
+                                <select id="reportCategory" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]">
+                                    <option value="Listrik/Lampu">Listrik / Lampu</option>
+                                    <option value="Air/Keran">Air / Keran</option>
+                                    <option value="Wi-Fi">Wi-Fi / Internet</option>
+                                    <option value="Furnitur">Furnitur Kamar</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Masalah</label>
+                                <textarea id="reportDesc" rows="3" placeholder="Contoh: Lampu kamar mandi berkedip sejak semalam..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]" required></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Unggah Foto Bukti</label>
+                                <input id="reportPhoto" type="file" accept="image/*" class="sr-only" onchange="handlePhotoUpload(event)">
+                                <button type="button" onclick="document.getElementById('reportPhoto').click()" id="photoDropzone" class="w-full border-2 border-dashed border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:bg-slate-50 transition">
+                                    <span id="photoText" class="text-xs text-slate-500">📷 Klik untuk memilih foto kerusakan</span>
+                                </button>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-xs shadow-md transition">
+                                Kirim Laporan
+                            </button>
+                        </form>
+
+                        <!-- Report History -->
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm mb-2">Riwayat Laporan</h3>
+                            <div id="reportHistoryList" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Shared Bottom Navigation (Shown on Screens 2 & 6) -->
+                <div id="bottomNav" class="hidden absolute bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur border-t border-slate-200 px-6 flex items-center justify-between z-20">
+                    <button onclick="navigateTo(2)" data-bnav="2" class="bnav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+                        <span class="text-lg leading-none">🏠</span>
+                        <span>Beranda</span>
+                    </button>
+                    <button onclick="navigateTo(4)" data-bnav="4" class="bnav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+                        <span class="text-lg leading-none">💬</span>
+                        <span>Chat</span>
+                    </button>
+                    <button onclick="navigateTo(6)" data-bnav="6" class="bnav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+                        <span class="text-lg leading-none">📋</span>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="openHelpDrawer()" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-400 hover:text-[#1E3A8A] transition">
+                        <span class="text-lg leading-none">🛟</span>
+                        <span>Bantuan</span>
+                    </button>
+                </div>
+
+                <!-- In-App Help & Support Drawer Modal -->
+                <div id="helpDrawer" class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end">
+                    <div class="w-full bg-white rounded-t-3xl p-5 space-y-4 max-h-[82%] overflow-y-auto phone-scroll screen-enter">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Pusat Bantuan KosKu</h3>
+                                <p class="text-[11px] text-slate-500">User Support Model — FAQ &amp; Live Chat CS</p>
+                            </div>
+                            <button onclick="closeHelpDrawer()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">×</button>
+                        </div>
+
+                        <div class="space-y-2.5 text-xs">
+                            <details class="bg-slate-50 rounded-xl p-3 border border-slate-200" open>
+                                <summary class="font-semibold text-slate-800 cursor-pointer">Bagaimana cara kerja Virtual Tour 360°?</summary>
+                                <p class="text-slate-600 mt-1.5 leading-relaxed">Buka halaman Detail Kos lalu tekan tombol <strong>Putar 360°</strong> untuk melihat kondisi asli kamar tanpa harus survei langsung.</p>
+                            </details>
+                            <details class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                                <summary class="font-semibold text-slate-800 cursor-pointer">Apakah pembayaran QRIS otomatis terverifikasi?</summary>
+                                <p class="text-slate-600 mt-1.5 leading-relaxed">Ya, setiap transaksi QRIS akan langsung memperbarui status tagihan Anda menjadi <strong>Lunas</strong> di Dashboard Penghuni.</p>
+                            </details>
+                            <details class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                                <summary class="font-semibold text-slate-800 cursor-pointer">Berapa lama laporan kerusakan ditangani?</summary>
+                                <p class="text-slate-600 mt-1.5 leading-relaxed">Pemilik kos rata-rata merespons dalam waktu kurang dari 2 jam kerja sejak tiket dikirimkan.</p>
+                            </details>
+                        </div>
+
+                        <button onclick="closeHelpDrawer(); showToast('Terhubung dengan Live Chat CS KosKu 24/7!');" class="w-full py-3 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-xs shadow-md transition">
+                            💬 Hubungi Live Chat CS KosKu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Home Indicator Bar -->
+                <div class="h-5 flex items-center justify-center shrink-0 bg-transparent z-30">
+                    <div class="w-28 h-1 bg-slate-300 rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mock Data: Boarding Houses
+        const kosData = [
+            {
+                id: 1,
+                name: 'Kos Melati',
+                distanceMeters: 450,
+                distanceText: '450 m dari UMS',
+                rating: 4.9,
+                price: 750000,
+                tags: ['near', 'wifi', 'kmdalam', 'budget'],
+                owner: 'Bu Sari - Kos Melati',
+                gradient: 'from-blue-800 to-emerald-600'
+            },
+            {
+                id: 2,
+                name: 'Kos Putra Cendekia',
+                distanceMeters: 800,
+                distanceText: '800 m dari UMS',
+                rating: 4.7,
+                price: 650000,
+                tags: ['near', 'wifi', 'budget'],
+                owner: 'Pak Hendra - Cendekia',
+                gradient: 'from-indigo-800 to-blue-500'
+            },
+            {
+                id: 3,
+                name: 'Kos Griya Mandiri',
+                distanceMeters: 1200,
+                distanceText: '1.2 km dari UMS',
+                rating: 4.8,
+                price: 950000,
+                tags: ['wifi', 'kmdalam'],
+                owner: 'Bu Rina - Griya Mandiri',
+                gradient: 'from-slate-800 to-teal-600'
+            }
+        ];
+
+        // App State
+        let currentScreen = 1;
+        let activeFilter = 'all';
+        let selectedKos = kosData[0];
+        let selectedDuration = 1;
+        let isTourPlaying = false;
+        let reportPhotoUrl = null;
+        let activeLease = null;
+
+        let reportHistory = [
+            { category: 'Wi-Fi', desc: 'Koneksi agak lambat di lantai 2 saat malam hari.', status: 'Sedang Diperbaiki', date: '22 Des 2026' }
+        ];
+
+        function formatRupiah(num) {
+            return 'Rp' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function formatDate(date) {
+            return new Intl.DateTimeFormat('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(date);
+        }
+
+        function addMonths(date, months) {
+            const result = new Date(date);
+            const day = result.getDate();
+            result.setDate(1);
+            result.setMonth(result.getMonth() + months);
+            const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+            result.setDate(Math.min(day, lastDay));
+            return result;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        // Screen Navigation
+        function navigateTo(screenNum) {
+            currentScreen = screenNum;
+            document.querySelectorAll('.screen').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('screen-enter');
+            });
+            const target = document.getElementById(`screen-${screenNum}`);
+            target.classList.remove('hidden');
+            target.classList.add('screen-enter');
+
+            // Update Status Bar color for Screen 1
+            const sb = document.getElementById('statusBar');
+            if (screenNum === 1) {
+                sb.className = 'h-9 px-6 pt-2 flex items-center justify-between text-[11px] font-semibold shrink-0 z-20 bg-[#1E3A8A] text-white';
+            } else {
+                sb.className = 'h-9 px-6 pt-2 flex items-center justify-between text-[11px] font-semibold shrink-0 z-20 bg-white text-slate-800';
+            }
+
+            // Show bottom nav on Beranda (2) and Dashboard (6)
+            const bnav = document.getElementById('bottomNav');
+            if (screenNum === 2 || screenNum === 6) {
+                bnav.classList.remove('hidden');
+            } else {
+                bnav.classList.add('hidden');
+            }
+
+            // Highlight top evaluation switcher buttons
+            document.querySelectorAll('.eval-btn').forEach(btn => {
+                const isActive = parseInt(btn.dataset.nav) === screenNum;
+                btn.className = isActive
+                    ? 'eval-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#1E3A8A] text-white shadow-sm'
+                    : 'eval-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+
+            // Highlight bottom nav icons
+            document.querySelectorAll('.bnav-btn').forEach(btn => {
+                const isActive = parseInt(btn.dataset.bnav) === screenNum;
+                btn.className = isActive
+                    ? 'bnav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold text-[#1E3A8A]'
+                    : 'bnav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-400 hover:text-[#1E3A8A]';
+            });
+
+            if (screenNum === 2) renderKosList();
+            if (screenNum === 3) updateDetailScreen();
+            if (screenNum === 4) document.getElementById('chatOwnerName').textContent = selectedKos.owner;
+            if (screenNum === 5) updateBookingSummary();
+            if (screenNum === 6 && activeLease) updateDashboard();
+            if (screenNum === 7) renderReports();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            showToast('Berhasil masuk sebagai Raka Pratama!');
+            navigateTo(2);
+        }
+
+        // Screen 2: Filter & Render Kos Cards
+        function toggleFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                const isActive = chip.dataset.filter === filter;
+                chip.className = isActive
+                    ? 'filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1E3A8A] text-white transition'
+                    : 'filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition';
+            });
+            renderKosList();
+        }
+
+        function renderKosList() {
+            const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const container = document.getElementById('kosListContainer');
+            const filtered = kosData.filter(kos => {
+                const matchFilter = activeFilter === 'all' || kos.tags.includes(activeFilter);
+                const matchQuery = kos.name.toLowerCase().includes(query) || kos.distanceText.toLowerCase().includes(query);
+                return matchFilter && matchQuery;
+            });
+
+            document.getElementById('kosCount').textContent = `${filtered.length} kos ditemukan`;
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Tidak ada kos yang sesuai filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(kos => `
+                <article onclick="selectKos(${kos.id})" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer">
+                    <div class="h-24 bg-gradient-to-r ${kos.gradient} p-3 flex flex-col justify-between text-white">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500 text-white rounded-full">✓ Terverifikasi</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-black/40 rounded-full">★ ${kos.rating}</span>
+                        </div>
+                        <span class="text-[10px] font-medium text-white/90">Tersedia Virtual Tour 360°</span>
+                    </div>
+                    <div class="p-3.5 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm">${kos.name}</h4>
+                            <p class="text-[11px] text-slate-500">📍 ${kos.distanceText}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-extrabold text-[#1E3A8A] text-sm">${formatRupiah(kos.price)}</p>
+                            <p class="text-[10px] text-slate-400">/ bulan</p>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function selectKos(id) {
+            selectedKos = kosData.find(k => k.id === id) || kosData[0];
+            navigateTo(3);
+        }
+
+        // Screen 3: Detail & Virtual Tour
+        function updateDetailScreen() {
+            document.getElementById('detailName').textContent = selectedKos.name;
+            document.getElementById('detailRating').textContent = selectedKos.rating;
+            document.getElementById('detailDistance').textContent = `📍 ${selectedKos.distanceText} (±6 menit jalan kaki)`;
+            document.getElementById('detailPrice').textContent = formatRupiah(selectedKos.price);
+        }
+
+        function toggleTour() {
+            isTourPlaying = !isTourPlaying;
+            const banner = document.getElementById('tourBanner');
+            const btn = document.getElementById('tourBtn');
+            const status = document.getElementById('tourStatusText');
+            if (isTourPlaying) {
+                banner.classList.add('tour-active');
+                btn.innerHTML = '<span>⏸</span> Hentikan Putaran';
+                status.textContent = 'Sedang memutar pratinjau ruang 360°...';
+            } else {
+                banner.classList.remove('tour-active');
+                btn.innerHTML = '<span>▶</span> Putar 360°';
+                status.textContent = 'Klik tombol untuk memutar pratinjau kamar';
+            }
+        }
+
+        // Screen 4: Chat
+        function appendBubble(text, sender) {
+            const box = document.getElementById('chatMessages');
+            const isUser = sender === 'user';
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+            const bubble = document.createElement('div');
+            bubble.className = `max-w-[78%] ${isUser ? 'bg-[#1E3A8A] text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm'} text-xs px-3.5 py-2.5 rounded-2xl shadow-sm`;
+            const message = document.createElement('p');
+            message.textContent = text;
+            const timestamp = document.createElement('span');
+            timestamp.className = `block text-[9px] ${isUser ? 'text-blue-200 text-right' : 'text-slate-400'} mt-1`;
+            timestamp.textContent = 'Baru saja';
+            bubble.append(message, timestamp);
+            wrapper.appendChild(bubble);
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendQuickReply(text) {
+            appendBubble(text, 'user');
+            setTimeout(() => {
+                appendBubble('Bisa banget Mas Raka, silakan langsung jadwalkan atau ajukan sewa lewat aplikasi KosKu ya 😊', 'owner');
+            }, 650);
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            appendBubble(msg, 'user');
+            input.value = '';
+            setTimeout(() => {
+                appendBubble('Siap Mas, pesan sudah diterima. Jika ada pertanyaan lain silakan kabari ya.', 'owner');
+            }, 700);
+        }
+
+        // Screen 5: Booking & QRIS
+        function setDuration(months) {
+            selectedDuration = months;
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                const isActive = parseInt(btn.dataset.dur) === months;
+                btn.className = isActive
+                    ? 'dur-btn py-2 rounded-xl text-xs font-bold bg-[#1E3A8A] text-white'
+                    : 'dur-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+            });
+            updateBookingSummary();
+        }
+
+        function updateBookingSummary() {
+            document.getElementById('bookKosName').textContent = `${selectedKos.name} — Kamar A2`;
+            document.getElementById('bookMonthlyPrice').textContent = `${formatRupiah(selectedKos.price)}/bln`;
+            document.getElementById('totalPriceDisplay').textContent = formatRupiah(selectedKos.price * selectedDuration);
+        }
+
+        function updateDashboard() {
+            if (!activeLease) return;
+            document.getElementById('activeLeaseName').textContent = `${activeLease.name} — Kamar A2`;
+            document.getElementById('nextDueDate').textContent = `Jatuh tempo berikutnya: ${formatDate(activeLease.nextDueDate)}`;
+
+            const history = document.getElementById('billingHistory');
+            const paidItem = document.createElement('div');
+            paidItem.className = 'bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between';
+            const paidDetails = document.createElement('div');
+            const paidTitle = document.createElement('p');
+            paidTitle.className = 'font-bold text-slate-800 text-xs';
+            paidTitle.textContent = `Pembayaran ${activeLease.name} · ${activeLease.months} bulan`;
+            const paidAmount = document.createElement('p');
+            paidAmount.className = 'text-[11px] text-slate-500';
+            paidAmount.textContent = `QRIS · ${formatRupiah(activeLease.amount)}`;
+            paidDetails.append(paidTitle, paidAmount);
+            const paidStatus = document.createElement('span');
+            paidStatus.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold';
+            paidStatus.textContent = 'Lunas';
+            paidItem.append(paidDetails, paidStatus);
+
+            const upcomingItem = document.createElement('div');
+            upcomingItem.className = 'bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between';
+            const upcomingDetails = document.createElement('div');
+            const upcomingTitle = document.createElement('p');
+            upcomingTitle.className = 'font-bold text-slate-800 text-xs';
+            upcomingTitle.textContent = 'Tagihan berikutnya';
+            const upcomingAmount = document.createElement('p');
+            upcomingAmount.className = 'text-[11px] text-slate-500';
+            upcomingAmount.textContent = `${formatDate(activeLease.nextDueDate)} · ${formatRupiah(selectedKos.price)}`;
+            upcomingDetails.append(upcomingTitle, upcomingAmount);
+            const upcomingStatus = document.createElement('span');
+            upcomingStatus.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold';
+            upcomingStatus.textContent = 'Menunggu';
+            upcomingItem.append(upcomingDetails, upcomingStatus);
+            history.replaceChildren(paidItem, upcomingItem);
+        }
+
+        function confirmPayment() {
+            const dateValue = document.getElementById('checkInDate').value;
+            if (!dateValue) {
+                showToast('Pilih tanggal mulai masuk terlebih dahulu.');
+                return;
+            }
+            const [year, month, day] = dateValue.split('-').map(Number);
+            const startDate = new Date(year, month - 1, day);
+            const nextDueDate = addMonths(startDate, selectedDuration);
+            activeLease = {
+                name: selectedKos.name,
+                months: selectedDuration,
+                amount: selectedKos.price * selectedDuration,
+                nextDueDate
+            };
+            updateDashboard();
+            showToast('Simulasi pembayaran berhasil! Selamat datang di KosKu.');
+            setTimeout(() => navigateTo(6), 900);
+        }
+
+        // Screen 7: Damage Report
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (reportPhotoUrl) URL.revokeObjectURL(reportPhotoUrl);
+            reportPhotoUrl = URL.createObjectURL(file);
+            const drop = document.getElementById('photoDropzone');
+            const txt = document.getElementById('photoText');
+            drop.className = 'w-full border-2 border-emerald-400 bg-emerald-50 rounded-xl p-4 text-center cursor-pointer transition';
+            txt.textContent = `✅ ${file.name} berhasil dilampirkan`;
+            txt.className = 'text-xs text-emerald-700 font-semibold';
+        }
+
+        function clearReportPhoto() {
+            if (reportPhotoUrl) URL.revokeObjectURL(reportPhotoUrl);
+            reportPhotoUrl = null;
+            document.getElementById('reportPhoto').value = '';
+            const drop = document.getElementById('photoDropzone');
+            const txt = document.getElementById('photoText');
+            drop.className = 'w-full border-2 border-dashed border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:bg-slate-50 transition';
+            txt.textContent = '📷 Klik untuk memilih foto kerusakan';
+            txt.className = 'text-xs text-slate-500';
+        }
+
+        function submitReport(e) {
+            e.preventDefault();
+            const cat = document.getElementById('reportCategory').value;
+            const desc = document.getElementById('reportDesc').value.trim();
+            if (!desc) return;
+
+            reportHistory.unshift({
+                category: cat,
+                desc,
+                status: 'Menunggu Konfirmasi',
+                date: 'Hari ini'
+            });
+            document.getElementById('reportDesc').value = '';
+            clearReportPhoto();
+            renderReports();
+            showToast('Laporan kerusakan berhasil dikirim ke pemilik kos!');
+        }
+
+        function renderReports() {
+            const list = document.getElementById('reportHistoryList');
+            list.replaceChildren(...reportHistory.map(item => {
+                const badgeClass = item.status === 'Sedang Diperbaiki'
+                    ? 'bg-blue-100 text-[#1E3A8A]'
+                    : 'bg-amber-100 text-amber-700';
+                const card = document.createElement('article');
+                card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200 space-y-1';
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between';
+                const category = document.createElement('span');
+                category.className = 'font-bold text-slate-800 text-xs';
+                category.textContent = item.category;
+                const status = document.createElement('span');
+                status.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}`;
+                status.textContent = item.status;
+                header.append(category, status);
+                const description = document.createElement('p');
+                description.className = 'text-xs text-slate-600';
+                description.textContent = item.desc;
+                const date = document.createElement('p');
+                date.className = 'text-[10px] text-slate-400';
+                date.textContent = `Dilaporkan: ${item.date}`;
+                card.append(header, description, date);
+                return card;
+            }));
+        }
+
+        // Help Drawer
+        function openHelpDrawer() {
+            document.getElementById('helpDrawer').classList.remove('hidden');
+        }
+        function closeHelpDrawer() {
+            document.getElementById('helpDrawer').classList.add('hidden');
+        }
+
+        // Initialize on Screen 1
+        navigateTo(1);
+    </script>
+</body>
+</html>
